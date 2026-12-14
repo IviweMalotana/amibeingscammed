@@ -19,9 +19,9 @@ export default async function Header() {
           <Link href="/" className="always">
             Check a seller
           </Link>
+          <Link href="/reports">Reported sellers</Link>
           <Link href="/conversation">Conversation check</Link>
           <Link href="/bulk">Bulk check</Link>
-          <Link href="/media">Video review</Link>
           <Link href="/playbook">Playbook</Link>
           {user ? (
             <Link href="/account" className="nav-cta">

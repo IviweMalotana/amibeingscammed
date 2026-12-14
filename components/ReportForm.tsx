@@ -14,6 +14,11 @@ export default function ReportForm({ initialHandle, initialDomain, initialPlatfo
   const [handle, setHandle] = useState(initialHandle);
   const [domain, setDomain] = useState(initialDomain);
   const [amount, setAmount] = useState("");
+  const [phone, setPhone] = useState("");
+  const [paymentMethod, setPaymentMethod] = useState("");
+  const [paymentRef, setPaymentRef] = useState("");
+  const [aliases, setAliases] = useState("");
+  const [evidenceLinks, setEvidenceLinks] = useState("");
   const [story, setStory] = useState("");
   const [honeypot, setHoneypot] = useState("");
   const [state, setState] = useState<"idle" | "sending" | "done" | "error">("idle");
@@ -43,6 +48,11 @@ export default function ReportForm({ initialHandle, initialDomain, initialPlatfo
           handle: handle.trim(),
           domain: domain.trim() || undefined,
           amount: amount.trim() || undefined,
+          phone: phone.trim() || undefined,
+          paymentMethod: paymentMethod || undefined,
+          paymentRef: paymentRef.trim() || undefined,
+          aliases: aliases.trim() || undefined,
+          evidenceLinks: evidenceLinks.trim() || undefined,
           story: story.trim(),
           website: honeypot,
         }),
@@ -139,6 +149,59 @@ export default function ReportForm({ initialHandle, initialDomain, initialPlatfo
             value={amount}
             onChange={(event) => setAmount(event.target.value)}
             placeholder="e.g. R1 850 deposit"
+          />
+        </div>
+        <div className="form-field">
+          <label htmlFor="phone">Seller phone or WhatsApp (optional)</label>
+          <input
+            id="phone"
+            value={phone}
+            onChange={(event) => setPhone(event.target.value)}
+            placeholder="082 123 4567"
+            inputMode="tel"
+          />
+        </div>
+        <div className="form-field">
+          <label htmlFor="paymentMethod">How did they ask for money?</label>
+          <select
+            id="paymentMethod"
+            value={paymentMethod}
+            onChange={(event) => setPaymentMethod(event.target.value)}
+          >
+            <option value="">Not sure</option>
+            <option value="EFT">EFT / bank transfer</option>
+            <option value="eWallet">eWallet</option>
+            <option value="Cash Send">Cash Send</option>
+            <option value="Card">Card / checkout</option>
+            <option value="Crypto">Crypto</option>
+            <option value="Cash">Cash</option>
+          </select>
+        </div>
+        <div className="form-field">
+          <label htmlFor="paymentRef">Invoice or payment reference (optional)</label>
+          <input
+            id="paymentRef"
+            value={paymentRef}
+            onChange={(event) => setPaymentRef(event.target.value)}
+            placeholder="INV-1042 or the ref on the proof of payment"
+          />
+        </div>
+        <div className="form-field">
+          <label htmlFor="aliases">Other handles or page names (optional)</label>
+          <input
+            id="aliases"
+            value={aliases}
+            onChange={(event) => setAliases(event.target.value)}
+            placeholder="@other.page, @second.page"
+          />
+        </div>
+        <div className="form-field full">
+          <label htmlFor="evidenceLinks">Links to screenshots or posts (optional)</label>
+          <input
+            id="evidenceLinks"
+            value={evidenceLinks}
+            onChange={(event) => setEvidenceLinks(event.target.value)}
+            placeholder="https://… (one or more links, space separated)"
           />
         </div>
         <div className="form-field full">

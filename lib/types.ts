@@ -161,7 +161,29 @@ export interface ReportEntry {
   domain?: string;
   amount?: string;
   story: string;
-  status?: "reported";
+  /** Contact number the seller used, normalised to digits at write time. */
+  phone?: string;
+  /** Invoice/order/payment reference the seller used. */
+  paymentRef?: string;
+  /** EFT, eWallet, Cash Send, card, crypto, etc. */
+  paymentMethod?: string;
+  /** Other handles or page names the same seller used. */
+  aliases?: string[];
+  /** Links to screenshots, invoices or public posts (not uploaded files yet). */
+  evidenceLinks?: string[];
+  status?: "reported" | "under_review" | "cleared";
+}
+
+export interface ClaimEntry {
+  id: string;
+  createdAt: string;
+  handle: string;
+  email: string;
+  businessName: string;
+  registration?: string;
+  evidence: string;
+  status: "open" | "reviewing" | "resolved";
+  reportId?: string;
 }
 
 export interface FeedbackEntry {

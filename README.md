@@ -25,6 +25,8 @@ creators and their detection patterns is in
 | `/playbook` | 14 documented scam techniques and the 5-stage anatomy | Open |
 | `/method` | Scoring transparency, limits, privacy | Open |
 | `/report` | Community report intake | Open |
+| `/reports` | Searchable reported-seller index, clustered by phone, invoice reference and domain | Open |
+| `/claim` | Seller right-of-reply: registration, address and live-video verification | Open |
 | `/account` | Plan, billing status, tools | Account |
 
 ### Test / play account

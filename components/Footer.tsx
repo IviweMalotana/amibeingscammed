@@ -24,9 +24,11 @@ export default function Footer() {
           <div className="footer-col">
             <h4>Product</h4>
             <Link href="/#check">Check a seller</Link>
+            <Link href="/reports">Reported sellers</Link>
             <Link href="/playbook">Scam playbook</Link>
             <Link href="/method">How scoring works</Link>
             <Link href="/report">Report a scam</Link>
+            <Link href="/claim">Claim a listing</Link>
           </div>
           <div className="footer-col">
             <h4>Get help</h4>

@@ -38,6 +38,24 @@ export async function POST(request: Request) {
   const domain = clean(body.domain, 200).replace(/^https?:\/\//, "").replace(/^www\./, "").split("/")[0];
   const amount = clean(body.amount, 60);
   const story = clean(body.story, 1600);
+  const phone = clean(body.phone, 30).replace(/\D/g, "");
+  const paymentRef = clean(body.paymentRef, 80);
+  const paymentMethod = clean(body.paymentMethod, 60);
+  const aliasInput = Array.isArray(body.aliases)
+    ? body.aliases
+    : typeof body.aliases === "string"
+      ? body.aliases.split(/[\n,;]+/)
+      : [];
+  const aliases = aliasInput.map((alias) => clean(alias, 80)).filter(Boolean).slice(0, 8);
+  const linkInput = Array.isArray(body.evidenceLinks)
+    ? body.evidenceLinks
+    : typeof body.evidenceLinks === "string"
+      ? body.evidenceLinks.split(/[\s,;]+/)
+      : [];
+  const evidenceLinks = linkInput
+    .map((link) => clean(link, 300))
+    .filter((link) => /^https?:\/\//i.test(link))
+    .slice(0, 8);
 
   if (handle.length < 2) {
     return Response.json(
@@ -53,7 +71,18 @@ export async function POST(request: Request) {
   }
 
   try {
-    const entry = await addReport({ platform, handle, domain: domain || undefined, amount: amount || undefined, story });
+    const entry = await addReport({
+      platform,
+      handle,
+      domain: domain || undefined,
+      amount: amount || undefined,
+      story,
+      phone: phone || undefined,
+      paymentRef: paymentRef || undefined,
+      paymentMethod: paymentMethod || undefined,
+      aliases,
+      evidenceLinks,
+    });
     if (!entry) throw new Error("Could not save");
     return Response.json({ ok: true, id: entry.id });
   } catch {
