@@ -11,6 +11,9 @@
 | Volume | `amibeingscammed-volume` mounted at `/data` |
 | Health | `/api/health` |
 | Console metrics | `/api/console/metrics` (Bearer `SCAM_METRICS_SECRET`) |
+| Reported-seller index | `/reports` · `/api/reports/search?q=` |
+| Seller claims | `/claim` · `/api/claim` |
+| Claims store | `CLAIMS_FILE=/data/claims.json` |
 
 ## Custom domain: pending DNS
 
