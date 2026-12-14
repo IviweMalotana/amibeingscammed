@@ -14,3 +14,5 @@ data/*.json
 
 docs/research/hostking-*.json
 docs/research/hostking-2fa-*.txt
+
+docs/research/hostking-*
