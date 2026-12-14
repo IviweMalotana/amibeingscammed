@@ -11,3 +11,6 @@ data/*.json
 !.gitkeep
 
 *.tsbuildinfo
+
+docs/research/hostking-*.json
+docs/research/hostking-2fa-*.txt

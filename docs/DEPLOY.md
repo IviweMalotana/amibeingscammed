@@ -15,15 +15,17 @@
 | Seller claims | `/claim` · `/api/claim` |
 | Claims store | `CLAIMS_FILE=/data/claims.json` |
 
-## Custom domain: pending DNS
+## Custom domain: live
 
-Railway has the domain `amibeingscammed.bedifferentpackaging.com` attached and is waiting for
-ownership validation. Add both records at the `hkdns.host` control panel:
+`https://amibeingscammed.bedifferentpackaging.com` is verified and serving with a valid certificate.
 
-```
-CNAME  amibeingscammed                  -> 8kt0isbu.up.railway.app
-TXT    _railway-verify.amibeingscammed  -> railway-verify=33e8e4fa033b49cf821ffedda1281420ef36b61579e13e31d6fda44689dcf50d
-```
+| Record | Name | Value |
+| --- | --- | --- |
+| CNAME | `amibeingscammed` | `8kt0isbu.up.railway.app` |
+| TXT | `_railway-verify.amibeingscammed` | `railway-verify=33e8e4fa033b49cf821ffedda1281420ef36b61579e13e31d6fda44689dcf50d` |
+
+The Railway custom domain is set to **target port 8080** (the container's `PORT`). A missing target
+port leaves the certificate valid but the edge returning 502.
 
 Check with:
 
@@ -31,8 +33,7 @@ Check with:
 railway domain status
 ```
 
-Once the CNAME resolves, Railway issues the certificate. `NEXT_PUBLIC_SITE_URL` is already
-`https://amibeingscammed.bedifferentpackaging.com`, and the SSO redirect uses that host.
+`NEXT_PUBLIC_SITE_URL` is `https://amibeingscammed.bedifferentpackaging.com`.
 
 ## Test account
 
@@ -63,13 +64,13 @@ Code changes prepared:
 Railway variables set on `baton`:
 
 ```
-SCAM_APP_URL=https://amibeingscammed-production.up.railway.app
-SCAM_METRICS_URL=https://amibeingscammed-production.up.railway.app/api/console/metrics
+SCAM_APP_URL=https://amibeingscammed.bedifferentpackaging.com
+SCAM_METRICS_URL=https://amibeingscammed.bedifferentpackaging.com/api/console/metrics
 SCAM_METRICS_SECRET=<same as the scam app>
 ```
 
-These point at the Railway URL while the custom domain validates. After DNS resolves, change both
-to `https://amibeingscammed.bedifferentpackaging.com` and redeploy `baton`.
+`CONSOLE_SSO_SECRET` already matches between `baton` and the scam app. Redeploy `baton` after
+changing these so the console picks up the new URLs.
 
 `CONSOLE_SSO_SECRET` already matches between `baton` and the scam app.
 
