@@ -260,7 +260,22 @@ export async function captureDeepSocial(
     items.sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
     const selected = items.slice(0, maxPosts);
 
-    let diag = { ids19: 0, withDesc: 0, withCover: 0, itemList: 0, descCover: 0, descCoverWithId: 0, sample: "" };
+    let diag = {
+      ids19: 0,
+      withDesc: 0,
+      withCover: 0,
+      itemList: 0,
+      descCover: 0,
+      descCoverWithId: 0,
+      sample: "",
+      extracted: 0,
+      firstAuthor: "",
+      firstId: "",
+    };
+    const extractedForDiag = extractItems(payloads, handle);
+    diag.extracted = extractedForDiag.length;
+    diag.firstAuthor = extractedForDiag[0]?.author || "";
+    diag.firstId = extractedForDiag[0]?.id || "";
     for (const payload of payloads) {
       walkObjects(payload, (record) => {
         const rawId =
@@ -332,7 +347,7 @@ export async function captureDeepSocial(
       note:
         posts.length > 0
           ? `Reviewed ${posts.length} recent post${posts.length === 1 ? "" : "s"} and ${topComments.length} comment${topComments.length === 1 ? "" : "s"}.`
-          : `No recent posts with captions and thumbnails could be read. The profile may be private, empty, or the platform changed its payload. (diagnostics: responses=${payloads.length}, itemList=${diag.itemList}, ids=${diag.ids19}, desc=${diag.withDesc}, cover=${diag.withCover}, descCover=${diag.descCover}, descCoverWithId=${diag.descCoverWithId}, sample=${diag.sample})`,
+          : `No recent posts with captions and thumbnails could be read. The profile may be private, empty, or the platform changed its payload. (diagnostics: responses=${payloads.length}, itemList=${diag.itemList}, ids=${diag.ids19}, desc=${diag.withDesc}, cover=${diag.withCover}, descCover=${diag.descCover}, descCoverWithId=${diag.descCoverWithId}, extracted=${diag.extracted}, firstAuthor=${diag.firstAuthor}, firstId=${diag.firstId}, sample=${diag.sample})`,
       tookMs: Date.now() - started,
     };
   } catch (error) {
