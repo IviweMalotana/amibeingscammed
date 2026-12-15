@@ -223,6 +223,7 @@ export async function captureDeepSocial(
     const { chromium } = await import("playwright-core");
     browser = await chromium.launch({
       headless: true,
+      channel: "chromium",
       executablePath: process.env.PLAYWRIGHT_EXECUTABLE_PATH || undefined,
       args: ["--no-sandbox", "--disable-dev-shm-usage", "--disable-blink-features=AutomationControlled"],
     });

@@ -139,6 +139,7 @@ export async function reviewVideos(
     const executablePath = process.env.PLAYWRIGHT_EXECUTABLE_PATH || undefined;
     browser = await chromium.launch({
       headless: true,
+      channel: "chromium",
       executablePath,
       args: ["--no-sandbox", "--disable-dev-shm-usage", "--disable-blink-features=AutomationControlled"],
     });
