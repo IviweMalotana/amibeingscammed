@@ -71,6 +71,7 @@ function extractItems(payloads: unknown[], fallbackHandle: string): RawItem[] {
         (typeof video?.dynamicCover === "string" && video.dynamicCover) ||
         (typeof record.cover === "string" && record.cover) ||
         undefined;
+      if (!cover) return;
       const author =
         record.author && typeof record.author === "object"
           ? (record.author as Record<string, unknown>)
@@ -245,7 +246,7 @@ export async function captureDeepSocial(
     items.sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
     const selected = items.slice(0, maxPosts);
 
-    let diag = { ids19: 0, withDesc: 0, withCover: 0, itemList: 0 };
+    let diag = { ids19: 0, withDesc: 0, withCover: 0, itemList: 0, descCover: 0, descCoverWithId: 0, sample: "" };
     for (const payload of payloads) {
       walkObjects(payload, (record) => {
         const rawId =
@@ -264,6 +265,20 @@ export async function captureDeepSocial(
           if (video && (video.cover || video.originCover || video.dynamicCover)) diag.withCover += 1;
         }
         if (Array.isArray(record.itemList)) diag.itemList += record.itemList.length;
+        const v =
+          record.video && typeof record.video === "object"
+            ? (record.video as Record<string, unknown>)
+            : undefined;
+        const hasCover = Boolean(v && (v.cover || v.originCover || v.dynamicCover));
+        const hasDesc = typeof record.desc === "string" && record.desc.length > 0;
+        if (hasDesc && hasCover) {
+          diag.descCover += 1;
+          if (!diag.sample) {
+            diag.sample = `keys=${Object.keys(record).slice(0, 14).join("|")} id=${typeof record.id}:${String(record.id ?? "").slice(0, 22)} aweme=${typeof record.aweme_id}:${String(record.aweme_id ?? "").slice(0, 22)}`;
+          }
+          const anyId = record.id ?? record.aweme_id ?? record.awemeId ?? record.itemId;
+          if (anyId !== undefined && anyId !== null) diag.descCoverWithId += 1;
+        }
       });
     }
 
@@ -303,7 +318,7 @@ export async function captureDeepSocial(
       note:
         posts.length > 0
           ? `Reviewed ${posts.length} recent post${posts.length === 1 ? "" : "s"} and ${topComments.length} comment${topComments.length === 1 ? "" : "s"}.`
-          : `No recent posts with captions and thumbnails could be read. The profile may be private, empty, or the platform changed its payload. (diagnostics: responses=${payloads.length}, itemList=${diag.itemList}, ids=${diag.ids19}, desc=${diag.withDesc}, cover=${diag.withCover})`,
+          : `No recent posts with captions and thumbnails could be read. The profile may be private, empty, or the platform changed its payload. (diagnostics: responses=${payloads.length}, itemList=${diag.itemList}, ids=${diag.ids19}, desc=${diag.withDesc}, cover=${diag.withCover}, descCover=${diag.descCover}, descCoverWithId=${diag.descCoverWithId}, sample=${diag.sample})`,
       tookMs: Date.now() - started,
     };
   } catch (error) {
