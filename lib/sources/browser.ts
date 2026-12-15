@@ -69,7 +69,10 @@ function dedupe<T extends { url: string }>(items: T[]): T[] {
   });
 }
 
-function extractTikTokItems(payloads: unknown[]): Array<{ url: string; thumbnail?: string; caption?: string }> {
+function extractTikTokItems(
+  payloads: unknown[],
+  fallbackHandle: string,
+): Array<{ url: string; thumbnail?: string; caption?: string }> {
   const found: Array<{ url: string; thumbnail?: string; caption?: string }> = [];
   const ids = new Set<string>();
   for (const payload of payloads) {
@@ -79,13 +82,20 @@ function extractTikTokItems(payloads: unknown[]): Array<{ url: string; thumbnail
       if (typeof value === "object") {
         seen.add(value);
         const record = value as Record<string, unknown>;
-        const id = typeof record.id === "string" ? record.id : undefined;
+        const rawId =
+          typeof record.id === "string"
+            ? record.id
+            : typeof record.id === "number"
+              ? String(record.id)
+              : undefined;
+        const desc = typeof record.desc === "string" ? record.desc : undefined;
         const author =
           record.author && typeof record.author === "object"
             ? (record.author as Record<string, unknown>)
             : undefined;
-        const uniqueId = typeof author?.uniqueId === "string" ? author.uniqueId : undefined;
-        if (id && /^\d{15,}$/.test(id) && uniqueId && !ids.has(id)) {
+        const uniqueId =
+          typeof author?.uniqueId === "string" ? author.uniqueId : fallbackHandle;
+        if (rawId && /^\d{15,}$/.test(rawId) && desc !== undefined && !ids.has(rawId)) {
           const video =
             record.video && typeof record.video === "object"
               ? (record.video as Record<string, unknown>)
@@ -95,11 +105,11 @@ function extractTikTokItems(payloads: unknown[]): Array<{ url: string; thumbnail
             (typeof video?.originCover === "string" && video.originCover) ||
             (typeof video?.dynamicCover === "string" && video.dynamicCover) ||
             undefined;
-          ids.add(id);
+          ids.add(rawId);
           found.push({
-            url: `https://www.tiktok.com/@${uniqueId}/video/${id}`,
+            url: `https://www.tiktok.com/@${uniqueId}/video/${rawId}`,
             thumbnail: cover,
-            caption: typeof record.desc === "string" ? record.desc.slice(0, 300) : undefined,
+            caption: desc.slice(0, 300),
           });
         }
         for (const child of Object.values(record)) walk(child, depth + 1);
@@ -279,7 +289,7 @@ export async function reviewVideos(
       }
 
       if (tiktokPayloads.length > 0) {
-        captured = [...captured, ...extractTikTokItems(tiktokPayloads)];
+        captured = [...captured, ...extractTikTokItems(tiktokPayloads, handle)];
       }
     }
 
@@ -301,7 +311,7 @@ export async function reviewVideos(
       videos.length === 0
         ? loginRequired
           ? "The platform served a login wall. Add a session cookie (IG_SESSION_JSON or TIKTOK_SESSION_JSON) on the server, then run again."
-          : "No public videos were visible. The account may have no posts, may be private, or the platform changed its markup."
+          : `No public videos were visible${platform === "tiktok" ? ` (API responses: ${tiktokPayloads.length}, candidates: ${captured.length})` : ""}. The account may have no posts, may be private, or the platform changed its markup.`
         : `Captured ${videos.length} public video${videos.length === 1 ? "" : "s"}. Open each one and reverse-search its thumbnail. If a thumbnail resolves to a creator in another country, the local account is republishing content.`;
 
     return {
