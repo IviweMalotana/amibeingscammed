@@ -46,6 +46,23 @@ function walkObjects(root: unknown, visit: (record: Record<string, unknown>) => 
   walk(root, 0);
 }
 
+function tiktokCover(video: Record<string, unknown> | undefined): string | undefined {
+  if (!video) return undefined;
+  for (const key of ["cover", "originCover", "dynamicCover", "animatedCover"]) {
+    const value = video[key];
+    if (typeof value === "string" && value) return value;
+    if (value && typeof value === "object") {
+      const record = value as Record<string, unknown>;
+      if (Array.isArray(record.url_list)) {
+        const first = record.url_list.find((item): item is string => typeof item === "string");
+        if (first) return first;
+      }
+      if (typeof record.url === "string" && record.url) return record.url;
+    }
+  }
+  return undefined;
+}
+
 function extractItems(payloads: unknown[], fallbackHandle: string): RawItem[] {
   const found: RawItem[] = [];
   const ids = new Set<string>();
@@ -65,12 +82,7 @@ function extractItems(payloads: unknown[], fallbackHandle: string): RawItem[] {
         record.video && typeof record.video === "object"
           ? (record.video as Record<string, unknown>)
           : undefined;
-      const cover =
-        (typeof video?.cover === "string" && video.cover) ||
-        (typeof video?.originCover === "string" && video.originCover) ||
-        (typeof video?.dynamicCover === "string" && video.dynamicCover) ||
-        (typeof record.cover === "string" && record.cover) ||
-        undefined;
+      const cover = tiktokCover(video) || (typeof record.cover === "string" && record.cover) || undefined;
       if (!cover) return;
       const author =
         record.author && typeof record.author === "object"
@@ -269,7 +281,7 @@ export async function captureDeepSocial(
           record.video && typeof record.video === "object"
             ? (record.video as Record<string, unknown>)
             : undefined;
-        const hasCover = Boolean(v && (v.cover || v.originCover || v.dynamicCover));
+        const hasCover = Boolean(tiktokCover(v));
         const hasDesc = typeof record.desc === "string" && record.desc.length > 0;
         if (hasDesc && hasCover) {
           diag.descCover += 1;
