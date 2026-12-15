@@ -143,11 +143,11 @@ export async function reviewVideos(
       args: ["--no-sandbox", "--disable-dev-shm-usage", "--disable-blink-features=AutomationControlled"],
     });
 
+    const chromiumVersion = browser.version().split(".")[0];
     const context = await browser.newContext({
       userAgent:
-        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+        `Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/${chromiumVersion}.0.0.0 Safari/537.36`,
       viewport: { width: 1280, height: 900 },
-      locale: "en-ZA",
       timezoneId: "Africa/Johannesburg",
       proxy,
       storageState: storageState(platform),
