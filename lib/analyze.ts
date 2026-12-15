@@ -101,7 +101,7 @@ export function analyze(context: AnalyzeContext): ScanResult {
             category: "identity",
             severity: "high",
             title: "Very small audience for a trading business",
-            detail: `Only about ${profile.followers.toLocaleString("en-ZA")} followers. Established hair vendors usually have a visible customer base and repeat buyers.`,
+            detail: `Only about ${profile.followers.toLocaleString("en-ZA")} followers. Established sellers usually have a visible customer base and repeat buyers.`,
             evidence: `Followers: ${profile.followers.toLocaleString("en-ZA")}`,
             source: "auto",
           });

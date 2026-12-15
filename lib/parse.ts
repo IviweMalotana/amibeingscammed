@@ -44,7 +44,10 @@ function parseUrl(raw: string): URL | null {
 
 export function classifyPlatform(raw: string): Platform {
   const value = raw.toLowerCase();
-  if (value.includes("instagram.com") || value.startsWith("@")) return "instagram";
+  if (value.includes("instagram.com")) return "instagram";
+  // A bare @handle is not enough to pick a platform. Let the scanner probe
+  // Instagram and TikTok and keep whichever public profile answers.
+  if (value.startsWith("@")) return "unknown";
   if (value.includes("tiktok.com")) return "tiktok";
   if (value.includes("facebook.com") || value.includes("fb.watch") || value.includes("fb.com"))
     return "facebook";
