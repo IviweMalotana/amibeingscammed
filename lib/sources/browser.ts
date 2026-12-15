@@ -95,21 +95,22 @@ function extractTikTokItems(
             : undefined;
         const uniqueId =
           typeof author?.uniqueId === "string" ? author.uniqueId : fallbackHandle;
-        if (rawId && /^\d{18,20}$/.test(rawId) && desc !== undefined && !ids.has(rawId)) {
-          const video =
-            record.video && typeof record.video === "object"
-              ? (record.video as Record<string, unknown>)
-              : undefined;
-          const cover =
-            (typeof video?.cover === "string" && video.cover) ||
-            (typeof video?.originCover === "string" && video.originCover) ||
-            (typeof video?.dynamicCover === "string" && video.dynamicCover) ||
-            undefined;
+        const video =
+          record.video && typeof record.video === "object"
+            ? (record.video as Record<string, unknown>)
+            : undefined;
+        const cover =
+          (typeof video?.cover === "string" && video.cover) ||
+          (typeof video?.originCover === "string" && video.originCover) ||
+          (typeof video?.dynamicCover === "string" && video.dynamicCover) ||
+          undefined;
+        const caption = desc ? desc.slice(0, 300) : "";
+        if (cover && caption.length >= 3 && rawId && /^\d{18,20}$/.test(rawId) && !ids.has(rawId)) {
           ids.add(rawId);
           found.push({
             url: `https://www.tiktok.com/@${uniqueId}/video/${rawId}`,
             thumbnail: cover,
-            caption: desc.slice(0, 300),
+            caption,
           });
         }
         for (const child of Object.values(record)) walk(child, depth + 1);
@@ -311,7 +312,9 @@ export async function reviewVideos(
       videos.length === 0
         ? loginRequired
           ? "The platform served a login wall. Add a session cookie (IG_SESSION_JSON or TIKTOK_SESSION_JSON) on the server, then run again."
-          : `No public videos were visible${platform === "tiktok" ? ` (API responses: ${tiktokPayloads.length}, candidates: ${captured.length})` : ""}. The account may have no posts, may be private, or the platform changed its markup.`
+          : platform === "tiktok"
+            ? `TikTok returned no usable video cards${tiktokPayloads.length ? " (the profile response did not include captions and thumbnails)" : " (no item response)"}. Instagram capture is the reliable path today; use the scan and manual reverse search for TikTok.`
+            : "No public videos were visible. The account may have no posts, may be private, or the platform changed its markup."
         : `Captured ${videos.length} public video${videos.length === 1 ? "" : "s"}. Open each one and reverse-search its thumbnail. If a thumbnail resolves to a creator in another country, the local account is republishing content.`;
 
     return {
