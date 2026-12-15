@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { CHECKLIST, signalFromAnswer, type ChecklistAnswer } from "@/lib/checklist";
+import DeepReview from "./DeepReview";
 import { VERDICT_COPY, scoreSignals } from "@/lib/score";
 import type { Category, ScanResult, Signal } from "@/lib/types";
 
@@ -361,6 +362,8 @@ export default function ResultView({ result }: { result: ScanResult }) {
                 </div>
               ) : null}
             </section>
+
+            {result.deep ? <DeepReview deep={result.deep} /> : null}
 
             <section className="panel" id="checklist">
               <div className="panel-head">

@@ -141,6 +141,46 @@ export interface ScanMeta {
   version: string;
 }
 
+export interface DeepPostSummary {
+  url: string;
+  caption: string;
+  thumbnail?: string;
+  likes?: number;
+  comments?: number;
+  shares?: number;
+  createdAt?: string;
+}
+
+export interface DeepCommentSummary {
+  text: string;
+  likes: number;
+  user?: string;
+  isAuthor?: boolean;
+}
+
+export interface DeepImageNote {
+  postUrl: string;
+  product?: string;
+  scene?: string;
+  onScreenText?: string;
+  redFlags: string[];
+  greenFlags: string[];
+  error?: string;
+}
+
+export interface DeepSummary {
+  platform: "tiktok" | "instagram";
+  postsReviewed: number;
+  commentsReviewed: number;
+  posts: DeepPostSummary[];
+  topComments: DeepCommentSummary[];
+  phoneNumbers: string[];
+  categories: string[];
+  priceClaims: string[];
+  imageNotes: DeepImageNote[];
+  note: string;
+}
+
 export interface ScanResult {
   id: string;
   input: NormalizedInput;
@@ -150,6 +190,7 @@ export interface ScanResult {
   website?: WebsiteSummary;
   domain?: DomainSummary;
   media?: MediaSummary;
+  deep?: DeepSummary;
   meta: ScanMeta;
 }
 

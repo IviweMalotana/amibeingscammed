@@ -1,7 +1,11 @@
 import { analyze } from "./analyze";
+import { analyzeDeep } from "./deep-analyze";
 import { domainFromUrl, isSocialHost, normalizeInput } from "./parse";
 import { scoreSignals } from "./score";
 import { findReports } from "./store";
+import { captureDeepSocial } from "./sources/deep";
+import { analyzePostImage } from "./vision";
+import type { DeepImageNote } from "./types";
 import { collectDomain } from "./sources/domain";
 import { fetchFacebookProfile } from "./sources/facebook";
 import { fetchInstagramProfile } from "./sources/instagram";
@@ -143,6 +147,33 @@ export async function runScan(
     sourcesFailed.push("Community reports");
   }
 
+  let deepSummary: ScanResult["deep"];
+  const deepSignals = [] as ScanResult["signals"];
+  if (input.handle && input.platform === "tiktok" && process.env.DEEP_SCAN !== "off") {
+    try {
+      const deep = await captureDeepSocial(input.handle, "tiktok", 5);
+      if (deep.ok && deep.posts.length > 0) {
+        const images = deep.posts.filter((post) => post.thumbnail).slice(0, 4);
+        const notes: DeepImageNote[] = await Promise.all(
+          images.map(async (post) => {
+            const observation = await analyzePostImage(post.thumbnail || "", post.caption).catch(() => null);
+            return observation
+              ? { postUrl: post.url, ...observation }
+              : { postUrl: post.url, redFlags: [], greenFlags: [], error: "Image review unavailable" };
+          }),
+        );
+        const analyzed = analyzeDeep(deep, profile?.followers, notes);
+        deepSummary = analyzed.summary;
+        deepSignals.push(...analyzed.signals);
+        sourcesOk.push("Recent posts, captions & comments");
+      } else if (!deep.ok) {
+        sourcesFailed.push("Recent posts & comments");
+      }
+    } catch {
+      sourcesFailed.push("Recent posts & comments");
+    }
+  }
+
   const result = analyze({
     input,
     profile: profile ?? undefined,
@@ -157,6 +188,13 @@ export async function runScan(
   });
 
   result.media = media;
-  result.score = scoreSignals(result.signals, result.score.confidence);
+  if (deepSummary) {
+    result.deep = deepSummary;
+    result.signals.push(...deepSignals);
+  }
+  const deepConfidence = deepSummary
+    ? (deepSummary.postsReviewed > 0 ? 6 : 0) + (deepSummary.commentsReviewed >= 3 ? 6 : 0)
+    : 0;
+  result.score = scoreSignals(result.signals, result.score.confidence + deepConfidence);
   return result;
 }

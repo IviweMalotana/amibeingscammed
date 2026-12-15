@@ -1371,3 +1371,11 @@ p { margin: 0; }
   .cluster-facts { grid-template-columns: 1fr; gap: 2px; }
   .cluster-facts dt { margin-top: 8px; }
 }
+
+/* ---------- deep profile review ---------- */
+.deep-notes, .deep-comments { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; font-size: 13px; }
+.deep-notes li { border-left: 2px solid var(--line-strong); padding-left: 10px; }
+.deep-red { color: var(--red); margin-top: 4px; }
+.deep-green { color: var(--green); margin-top: 4px; }
+.deep-comments li { border-bottom: 1px solid var(--line); padding-bottom: 6px; line-height: 1.45; }
+.deep-comments li.author { background: var(--green-soft); border-radius: 8px; padding: 6px 8px; border-bottom: 0; }
