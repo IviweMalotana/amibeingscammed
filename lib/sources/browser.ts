@@ -278,8 +278,8 @@ export async function reviewVideos(
         captured = dom;
       }
 
-      if (captured.length === 0 && tiktokPayloads.length > 0) {
-        captured = extractTikTokItems(tiktokPayloads);
+      if (tiktokPayloads.length > 0) {
+        captured = [...captured, ...extractTikTokItems(tiktokPayloads)];
       }
     }
 
