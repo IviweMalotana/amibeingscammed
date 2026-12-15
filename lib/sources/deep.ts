@@ -51,11 +51,12 @@ function extractItems(payloads: unknown[], fallbackHandle: string): RawItem[] {
   const ids = new Set<string>();
   for (const payload of payloads) {
     walkObjects(payload, (record) => {
+      const rawIdValue = record.id ?? record.aweme_id ?? record.awemeId ?? record.itemId;
       const rawId =
-        typeof record.id === "string"
-          ? record.id
-          : typeof record.id === "number"
-            ? String(record.id)
+        typeof rawIdValue === "string"
+          ? rawIdValue
+          : typeof rawIdValue === "number"
+            ? String(rawIdValue)
             : undefined;
       if (!rawId || !/^\d{18,20}$/.test(rawId) || ids.has(rawId)) return;
       const desc = typeof record.desc === "string" ? record.desc : "";
@@ -68,8 +69,8 @@ function extractItems(payloads: unknown[], fallbackHandle: string): RawItem[] {
         (typeof video?.cover === "string" && video.cover) ||
         (typeof video?.originCover === "string" && video.originCover) ||
         (typeof video?.dynamicCover === "string" && video.dynamicCover) ||
+        (typeof record.cover === "string" && record.cover) ||
         undefined;
-      if (!cover) return;
       const author =
         record.author && typeof record.author === "object"
           ? (record.author as Record<string, unknown>)
