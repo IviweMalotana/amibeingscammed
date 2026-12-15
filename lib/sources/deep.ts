@@ -251,7 +251,9 @@ export async function captureDeepSocial(
         await page.waitForTimeout(1200);
       }
       await page.waitForTimeout(2500);
-      items = extractItems(payloads, handle).filter((item) => !item.author || item.author === handle);
+      items = extractItems(payloads, handle).filter(
+        (item) => !item.author || item.author.toLowerCase() === handle.toLowerCase(),
+      );
       bio = extractBio(payloads, handle);
     }
 
