@@ -179,6 +179,17 @@ export async function runScan(
           imageNotes: [],
           note: deep.note,
         };
+        deepSignals.push({
+          id: "deep-unavailable",
+          category: "content",
+          severity: "low",
+          title: "Recent posts and comments could not be read",
+          detail:
+            "TikTok did not return this profile's own posts to the server. Captions, prices, comments and images were not checked, so confidence stays low. Do not read this as a clean result.",
+          source: "auto",
+          advice:
+            "Open the profile yourself and check the last five posts, prices and comments. Or run the video review tool where a session is available.",
+        });
       } else {
         sourcesFailed.push("Recent posts & comments");
       }

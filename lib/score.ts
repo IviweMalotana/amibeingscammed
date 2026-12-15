@@ -56,7 +56,7 @@ export function scoreSignals(signals: Signal[], confidence: number): ScoreBreakd
   if (risk >= 75 || criticalCount >= 3) verdict = "critical";
   else if (risk >= 50 || criticalCount >= 2) verdict = "high";
   else if (risk >= 25 || criticalCount === 1) verdict = "caution";
-  else if (confidence < 30) verdict = "unproven";
+  else if (confidence < 50) verdict = "unproven";
   else verdict = "low";
 
   const strongest = contributions

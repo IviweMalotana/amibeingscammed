@@ -32,6 +32,16 @@ function proxyConfig() {
   return username && password ? { server, username, password } : { server };
 }
 
+function tiktokStorage() {
+  const raw = process.env.TIKTOK_SESSION_JSON;
+  if (!raw) return undefined;
+  try {
+    return JSON.parse(raw);
+  } catch {
+    return undefined;
+  }
+}
+
 function walkObjects(root: unknown, visit: (record: Record<string, unknown>) => void) {
   const seen = new Set<unknown>();
   const walk = (value: unknown, depth: number) => {
@@ -220,6 +230,7 @@ export async function captureDeepSocial(
       userAgent:
         "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
       viewport: { width: 1280, height: 900 },
+      storageState: tiktokStorage(),
       locale: "en-ZA",
       timezoneId: "Africa/Johannesburg",
       proxy: proxyConfig(),
