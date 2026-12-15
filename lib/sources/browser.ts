@@ -95,7 +95,7 @@ function extractTikTokItems(
             : undefined;
         const uniqueId =
           typeof author?.uniqueId === "string" ? author.uniqueId : fallbackHandle;
-        if (rawId && /^\d{15,}$/.test(rawId) && desc !== undefined && !ids.has(rawId)) {
+        if (rawId && /^\d{18,20}$/.test(rawId) && desc !== undefined && !ids.has(rawId)) {
           const video =
             record.video && typeof record.video === "object"
               ? (record.video as Record<string, unknown>)
