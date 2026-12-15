@@ -166,7 +166,20 @@ export async function runScan(
         deepSummary = analyzed.summary;
         deepSignals.push(...analyzed.signals);
         sourcesOk.push("Recent posts, captions & comments");
-      } else if (!deep.ok) {
+      } else if (deep.ok) {
+        deepSummary = {
+          platform: deep.platform,
+          postsReviewed: 0,
+          commentsReviewed: 0,
+          posts: [],
+          topComments: [],
+          phoneNumbers: deep.phones,
+          categories: [],
+          priceClaims: [],
+          imageNotes: [],
+          note: deep.note,
+        };
+      } else {
         sourcesFailed.push("Recent posts & comments");
       }
     } catch {

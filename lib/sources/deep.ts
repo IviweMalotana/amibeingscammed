@@ -244,6 +244,28 @@ export async function captureDeepSocial(
     items.sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
     const selected = items.slice(0, maxPosts);
 
+    let diag = { ids19: 0, withDesc: 0, withCover: 0, itemList: 0 };
+    for (const payload of payloads) {
+      walkObjects(payload, (record) => {
+        const rawId =
+          typeof record.id === "string"
+            ? record.id
+            : typeof record.id === "number"
+              ? String(record.id)
+              : "";
+        if (/^\d{18,20}$/.test(rawId)) {
+          diag.ids19 += 1;
+          if (typeof record.desc === "string" && record.desc) diag.withDesc += 1;
+          const video =
+            record.video && typeof record.video === "object"
+              ? (record.video as Record<string, unknown>)
+              : undefined;
+          if (video && (video.cover || video.originCover || video.dynamicCover)) diag.withCover += 1;
+        }
+        if (Array.isArray(record.itemList)) diag.itemList += record.itemList.length;
+      });
+    }
+
     const posts: DeepPostSummary[] = selected.map((item) => ({
       url: `https://www.tiktok.com/@${handle}/video/${item.id}`,
       caption: item.desc.slice(0, 400),
@@ -280,7 +302,7 @@ export async function captureDeepSocial(
       note:
         posts.length > 0
           ? `Reviewed ${posts.length} recent post${posts.length === 1 ? "" : "s"} and ${topComments.length} comment${topComments.length === 1 ? "" : "s"}.`
-          : "No recent posts with captions and thumbnails could be read. The profile may be private, empty, or the platform changed its payload.",
+          : `No recent posts with captions and thumbnails could be read. The profile may be private, empty, or the platform changed its payload. (diagnostics: responses=${payloads.length}, itemList=${diag.itemList}, ids=${diag.ids19}, desc=${diag.withDesc}, cover=${diag.withCover})`,
       tookMs: Date.now() - started,
     };
   } catch (error) {
