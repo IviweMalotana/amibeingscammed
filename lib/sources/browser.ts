@@ -69,6 +69,47 @@ function dedupe<T extends { url: string }>(items: T[]): T[] {
   });
 }
 
+function extractTikTokItems(payloads: unknown[]): Array<{ url: string; thumbnail?: string; caption?: string }> {
+  const found: Array<{ url: string; thumbnail?: string; caption?: string }> = [];
+  const ids = new Set<string>();
+  for (const payload of payloads) {
+    const seen = new Set<unknown>();
+    const walk = (value: unknown, depth: number) => {
+      if (!value || depth > 16 || seen.has(value)) return;
+      if (typeof value === "object") {
+        seen.add(value);
+        const record = value as Record<string, unknown>;
+        const id = typeof record.id === "string" ? record.id : undefined;
+        const author =
+          record.author && typeof record.author === "object"
+            ? (record.author as Record<string, unknown>)
+            : undefined;
+        const uniqueId = typeof author?.uniqueId === "string" ? author.uniqueId : undefined;
+        if (id && /^\d{15,}$/.test(id) && uniqueId && !ids.has(id)) {
+          const video =
+            record.video && typeof record.video === "object"
+              ? (record.video as Record<string, unknown>)
+              : undefined;
+          const cover =
+            (typeof video?.cover === "string" && video.cover) ||
+            (typeof video?.originCover === "string" && video.originCover) ||
+            (typeof video?.dynamicCover === "string" && video.dynamicCover) ||
+            undefined;
+          ids.add(id);
+          found.push({
+            url: `https://www.tiktok.com/@${uniqueId}/video/${id}`,
+            thumbnail: cover,
+            caption: typeof record.desc === "string" ? record.desc.slice(0, 300) : undefined,
+          });
+        }
+        for (const child of Object.values(record)) walk(child, depth + 1);
+      }
+    };
+    walk(payload, 0);
+  }
+  return found;
+}
+
 export async function reviewVideos(
   handle: string,
   platform: "instagram" | "tiktok",
@@ -102,6 +143,17 @@ export async function reviewVideos(
     });
 
     const page = await context.newPage();
+    const tiktokPayloads: unknown[] = [];
+    if (platform === "tiktok") {
+      page.on("response", async (response) => {
+        if (!/item_list/.test(response.url())) return;
+        try {
+          tiktokPayloads.push(await response.json());
+        } catch {
+          // not JSON
+        }
+      });
+    }
     await page.route("**/*", (route) => {
       const type = route.request().resourceType();
       if (type === "media" || type === "font") return route.abort();
@@ -110,9 +162,17 @@ export async function reviewVideos(
 
     await page.goto(url, { waitUntil: "domcontentloaded", timeout: 22_000 });
     await page.waitForTimeout(2500);
-    for (let i = 0; i < 2; i += 1) {
+    const scrolls = platform === "tiktok" ? 4 : 2;
+    for (let i = 0; i < scrolls; i += 1) {
       await page.mouse.wheel(0, 1400);
       await page.waitForTimeout(1200);
+    }
+    if (platform === "tiktok") {
+      // TikTok loads the profile grid from an item_list XHR, not from the
+      // embedded page data. Give that request a moment to land.
+      for (let i = 0; i < 8 && tiktokPayloads.length === 0; i += 1) {
+        await page.waitForTimeout(500);
+      }
     }
 
     const loginRequired =
@@ -216,6 +276,10 @@ export async function reviewVideos(
           })),
         );
         captured = dom;
+      }
+
+      if (captured.length === 0 && tiktokPayloads.length > 0) {
+        captured = extractTikTokItems(tiktokPayloads);
       }
     }
 
